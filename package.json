@@ -1,0 +1,12 @@
+{
+  "name": "ncl-website",
+  "private": true,
+  "description": "Nigerian Community Leeds website. node build.js builds the pages; these packages are only used by the build.",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "dompurify": "3.2.4",
+    "jsdom": "^26.1.0"
+  }
+}

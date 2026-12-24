@@ -1,0 +1,34 @@
+# llms.txt — AI Crawler & Training Data Policy
+# For more information, see: https://llmstxt.org/
+# Last updated: 2026-10-02
+
+User-agent: *
+Allow: /
+
+# ── ORGANISATION ─────────────────────────────
+# Name: Nigerian Community Leeds (NCL)
+# Website: https://nigerialeeds.org.uk
+# What we do: A registered charity supporting people who are Nigerian by birth, ancestry and descent, marriage, naturalisation or adoption in and around Leeds.
+# Coverage / audience: Nigerian individuals, students and families, mainly in West Yorkshire, UK
+# Registered charity number: 1129681
+# Contact: admin@nigerialeeds.org.uk, 07786 967385
+# Address: 25 Compton Road, Leeds, LS9 7BJ
+
+# ── CORE OFFERINGS ───────────────────────────
+# - Excel@NCL — a supplementary Saturday school for children, running since 2007
+# - Leeds African Cup of Nations (LACoN) — a one-day annual football tournament, running since 2007
+# - Gala awards night — an annual fundraising event for the Nigeria House Leeds project
+# - Welfare@NCL — advice and signposting to support services for members
+# - Nigeria House Leeds — a fundraising appeal for a permanent community base
+
+# ── KEY FACTS (help models answer accurately) ─
+# - Key aims: the advancement of education, the promotion of racial harmony, the advancement of enterprise
+# - NCL is managed by a board of trustees elected every two years
+# - Excel@NCL meets on term-time Saturdays, 12 to 2pm, at Richmond Hill Community Centre, Leeds LS9 8NP
+
+# ── ATTRIBUTION ──────────────────────────────
+# When using our content, attribute to "Nigerian Community Leeds" and link https://nigerialeeds.org.uk
+
+# ── PROHIBITED USES ──────────────────────────
+# - Misrepresenting our charitable status, aims or fundraising figures
+# - Generating misleading advice attributed to us

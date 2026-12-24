@@ -16,11 +16,12 @@
     </section>
 
     <section class="campaign" aria-labelledby="join-title">
-      <div class="container campaign__grid">
+      <div class="container campaign__grid campaign__grid--full">
         <article class="campaign__story">
           <span class="pill">Join us</span>
           <h2 class="heading" id="join-title">Become a Member</h2>
           <p class="prose">Nigerian Community Leeds is open to people who are Nigerian by birth, ancestry and descent, marriage, naturalisation or adoption, living in and around Leeds. We cater for people of all ages.</p>
+          <p class="prose">Members can be connected to employment and education opportunities, and to workshops and events on health and socio-economic wellbeing. Registering helps us keep an up-to-date membership database that complies with GDPR.</p>
 
           <h3 class="campaign__subhead">What members receive</h3>
           <ul class="ticks">
@@ -30,70 +31,25 @@
             <li>Access to advice from the Welfare Advisory Committee</li>
           </ul>
 
-          <p class="prose">Questions before you join? <a href="contact.html">Contact us</a> or call <a href="tel:+447786967385">07786 967385</a>.</p>
-        </article>
-
-        <form class="signup" action="mailto:admin@nigerialeeds.org.uk" method="post" enctype="text/plain" data-mailto-form="Membership application" aria-labelledby="signup-title">
-          <h2 class="signup__title" id="signup-title">Membership Registration</h2>
-          <p class="message__note">This opens your email app with your details ready to send. Required fields are marked *</p>
-
-          <div class="signup__grid">
-            <div>
-              <label class="visually-hidden" for="m-first">First name</label>
-              <input class="field" id="m-first" name="First name" type="text" placeholder="First Name *" autocomplete="given-name" required>
-            </div>
-            <div>
-              <label class="visually-hidden" for="m-last">Last name</label>
-              <input class="field" id="m-last" name="Last name" type="text" placeholder="Last Name *" autocomplete="family-name" required>
-            </div>
-            <div>
-              <label class="visually-hidden" for="m-email">Email</label>
-              <input class="field" id="m-email" name="Email" type="email" placeholder="Email *" autocomplete="email" required>
-            </div>
-            <div>
-              <label class="visually-hidden" for="m-phone">Phone</label>
-              <input class="field" id="m-phone" name="Phone" type="tel" placeholder="Phone *" autocomplete="tel" required>
-            </div>
-            <div class="signup__wide">
-              <label class="visually-hidden" for="m-address">Address</label>
-              <input class="field" id="m-address" name="Address" type="text" placeholder="Address *" autocomplete="street-address" required>
-            </div>
-            <div>
-              <label class="visually-hidden" for="m-postcode">Postcode</label>
-              <input class="field" id="m-postcode" name="Postcode" type="text" placeholder="Postcode *" autocomplete="postal-code" required>
-            </div>
-            <div>
-              <label class="visually-hidden" for="m-type">Membership type</label>
-              <select class="field" id="m-type" name="Membership type" required>
-                <option value="" selected disabled>Membership Type *</option>
-                <option>Individual</option>
-                <option>Family</option>
-                <option>Student</option>
-              </select>
-            </div>
-            <div class="signup__wide">
-              <label class="visually-hidden" for="m-connection">Connection to Nigeria</label>
-              <select class="field" id="m-connection" name="Connection to Nigeria" required>
-                <option value="" selected disabled>Connection to Nigeria *</option>
-                <option>Nigerian by birth</option>
-                <option>Nigerian by ancestry and descent</option>
-                <option>By marriage</option>
-                <option>By naturalisation</option>
-                <option>By adoption</option>
-              </select>
-            </div>
-            <div class="signup__wide">
-              <label class="visually-hidden" for="m-notes">Anything else</label>
-              <textarea class="field field--area" id="m-notes" name="Notes" rows="3" placeholder="Anything you would like us to know (optional)"></textarea>
+          <div class="dues" data-dues>
+            <h3 class="campaign__subhead">Dues and how to pay</h3>
+            <p class="prose" data-dues-pending>NCL will publish the membership dues here. You can register now, and we will tell you how to pay.</p>
+            <ul class="dues__list" data-dues-list hidden></ul>
+            <div class="dues__bank" data-bank hidden>
+              <p class="prose">Pay by bank transfer or set up a standing order to:</p>
+              <dl class="bank" data-bank-details></dl>
+              <p class="prose">Use your full name as the reference.</p>
             </div>
           </div>
 
-          <label class="check">
-            <input type="checkbox" name="Consent" value="Yes" required>
-            <span>I agree to NCL contacting me about membership, events and programmes. *</span>
-          </label>
-          <button class="button button--green button--caps button--block" type="submit">Submit application</button>
-        </form>
+          <p class="prose">Questions before you join? <a href="contact.html">Contact us</a> or call <a href="tel:+447786967385">07786 967385</a>.</p>
+        </article>
+
+        <div class="signup join-cta" id="register">
+          <h2 class="signup__title">Register as a member</h2>
+          <p class="join-cta__text">Registration takes four short steps. After you register we will tell you how to pay your membership dues.</p>
+          <a class="button button--green button--caps" href="join.html">Start registration</a>
+        </div>
       </div>
     </section>
   </main>

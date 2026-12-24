@@ -37,6 +37,7 @@
               <div>
                 <h3 class="reach__title">Mail us</h3>
                 <a href="mailto:admin@nigerialeeds.org.uk">admin@nigerialeeds.org.uk</a>
+                <a class="reach__extra" href="#" data-whatsapp-chat hidden>Chat on WhatsApp</a>
               </div>
             </li>
             <li>
@@ -51,22 +52,33 @@
       </div>
 
       <div class="container">
-        <form class="message" action="mailto:admin@nigerialeeds.org.uk" method="post" enctype="text/plain" data-contact-form>
+        <form class="message" data-db-form="contact" novalidate>
           <h2 class="message__title">Send Us a Message</h2>
-          <p class="message__note">This opens your email app with your message ready to send. Required fields are marked *</p>
-          <div class="message__row">
-            <div>
-              <label class="visually-hidden" for="contact-name">Your name</label>
-              <input class="field" id="contact-name" name="name" type="text" placeholder="Your Name *" autocomplete="name" required>
+          <p class="message__note">We reply by email. Required fields are marked *. For welfare support, use the <a href="welfare.html#ask">welfare enquiry form</a>, which only our welfare team can read.</p>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="contact-name">Your name *</label>
+              <input class="field" id="contact-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="120">
             </div>
-            <div>
-              <label class="visually-hidden" for="contact-subject">Subject</label>
-              <input class="field" id="contact-subject" name="subject" type="text" placeholder="Subject">
+            <div class="form-field">
+              <label for="contact-email">Your email *</label>
+              <input class="field" id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254">
+            </div>
+            <div class="form-field form-field--wide">
+              <label for="contact-subject">Subject</label>
+              <input class="field" id="contact-subject" name="subject" type="text" maxlength="200">
+            </div>
+            <div class="form-field form-field--wide">
+              <label for="contact-message">Message *</label>
+              <textarea class="field field--area" id="contact-message" name="message" rows="5" required maxlength="4000"></textarea>
             </div>
           </div>
-          <label class="visually-hidden" for="contact-message">Message</label>
-          <textarea class="field field--area" id="contact-message" name="message" rows="4" placeholder="Message... *" required></textarea>
+          <div class="visually-hidden" aria-hidden="true">
+            <label for="contact-website">Leave this empty</label>
+            <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
           <button class="button button--green button--caps" type="submit">Send a message</button>
+          <p class="form-status" data-form-status role="status" tabindex="-1" hidden></p>
         </form>
       </div>
 

@@ -108,6 +108,9 @@ a { color: inherit; text-underline-offset: 0.2em; }
 }
 .skip-link:focus { top: 0; }
 
+/* The top contact bar and the light/dark switch belong to the redesign (v2.css) and stay hidden elsewhere. */
+.topbar, .theme-toggle { display: none; }
+
 .icon {
   width: 1.25em;
   height: 1.25em;

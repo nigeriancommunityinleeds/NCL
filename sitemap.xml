@@ -1,38 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://nigerialeeds.org.uk/about.html</loc>
-    <lastmod>2026-10-03</lastmod>
+    <loc>https://nigerialeeds.org.uk/about</loc>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nigerialeeds.org.uk/contact.html</loc>
-    <lastmod>2026-10-02</lastmod>
+    <loc>https://nigerialeeds.org.uk/contact</loc>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nigerialeeds.org.uk/events.html</loc>
-    <lastmod>2026-10-02</lastmod>
+    <loc>https://nigerialeeds.org.uk/events</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nigerialeeds.org.uk/gallery</loc>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nigerialeeds.org.uk/</loc>
-    <lastmod>2026-10-03</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://nigerialeeds.org.uk/membership.html</loc>
-    <lastmod>2026-10-03</lastmod>
+    <loc>https://nigerialeeds.org.uk/join</loc>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nigerialeeds.org.uk/nigeria-house.html</loc>
-    <lastmod>2026-10-03</lastmod>
+    <loc>https://nigerialeeds.org.uk/membership</loc>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nigerialeeds.org.uk/programmes.html</loc>
-    <lastmod>2026-10-02</lastmod>
+    <loc>https://nigerialeeds.org.uk/news</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nigerialeeds.org.uk/nigeria-house</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nigerialeeds.org.uk/privacy</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nigerialeeds.org.uk/programmes</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nigerialeeds.org.uk/welfare</loc>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.8</priority>
   </url>
 </urlset>

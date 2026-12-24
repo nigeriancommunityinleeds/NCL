@@ -1,6 +1,12 @@
 User-agent: *
 Allow: /
 Disallow: /src/
+Disallow: /admin/
+Disallow: /account.html
+Disallow: /account
+Disallow: /supabase/
+Disallow: /scripts/
 Disallow: /build.js
+Disallow: /node_modules/
 
 Sitemap: https://nigerialeeds.org.uk/sitemap.xml

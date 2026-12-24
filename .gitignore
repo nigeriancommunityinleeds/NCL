@@ -2,3 +2,15 @@
 Thumbs.db
 node_modules/
 .claude/
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+.env
+.env.local
+.env*
+!.env.example
+*.log
+*.sql.log
+*.dump
+*.sql.gz
+supabase/logs/

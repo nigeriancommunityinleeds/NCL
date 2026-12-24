@@ -1,0 +1,39 @@
+# Writes what staff publish in the website editor into the page files, so search engines and link
+# previews see it, and pages added in the editor get their own file at /<name>.
+# Runs every 30 minutes, after a change in src, and on demand (Actions > Rebuild pages > Run workflow).
+# It commits only when a page actually changed; the host then deploys that commit as usual.
+name: Rebuild pages
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/**', 'build.js', 'package.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rebuild-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node build.js
+      - name: Commit the rebuilt pages
+        run: |
+          git add -A -- '*.html' sitemap.xml robots.txt .cms-pages.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=nigeriancommunityinleeds -c user.email=nigeriancommunityinleeds@users.noreply.github.com \
+            commit -m "Rebuild pages with website editor changes"
+          git push

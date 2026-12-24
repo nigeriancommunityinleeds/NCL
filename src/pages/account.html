@@ -1,0 +1,176 @@
+<!--meta {"draft":true,"cmsLock":true,"title":"My Membership | Nigerian Community Leeds","description":"Sign in to see your Nigerian Community Leeds membership, pay or renew your dues by bank transfer or card, and keep your contact details up to date.","keywords":"NCL membership account, renew NCL membership, Nigerian Community Leeds dues","nav":"account","name":"My Membership","draft":true,"scripts":["assets/js/account.js?v=4"]} -->
+<main id="main">
+
+    <!-- Page banner -->
+    <section class="banner" aria-labelledby="banner-title">
+      <img class="banner__image" src="https://nigerialeeds.org.uk/wp-content/uploads/2020/03/img_0870-1024x683.jpg" alt="" fetchpriority="high">
+      <div class="container">
+        <h1 class="banner__title" id="banner-title">My Membership</h1>
+        <nav aria-label="Breadcrumb">
+          <ol class="crumbs">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="membership.html">Membership</a></li>
+            <li aria-current="page">My Membership</li>
+          </ol>
+        </nav>
+      </div>
+    </section>
+
+    <section class="account" aria-live="polite">
+      <div class="container account__inner">
+
+        <p class="account__loading" data-state="loading">Loading your membership…</p>
+
+        <!-- Signed out -->
+        <div class="panel panel--narrow" data-state="signed-out" hidden>
+          <h2 class="panel__title">Sign in to your membership</h2>
+          <p class="prose">Enter the email address you registered with. We will email you a 6-digit code to sign in: no password needed.</p>
+          <form class="stack" data-signin novalidate>
+            <div class="form-field">
+              <label for="signin-email">Email address</label>
+              <input class="field" id="signin-email" name="email" type="email" autocomplete="email" required>
+            </div>
+            <button class="button button--green button--caps" type="submit">Email me a code</button>
+            <p class="form-status" data-form-status role="status" tabindex="-1" hidden></p>
+          </form>
+          <form class="stack" data-signin-code novalidate hidden>
+            <p class="prose" data-code-intro>We have emailed a 6-digit code to <strong data-code-email></strong>. It works for one hour. You can also open the sign-in link in that email.</p>
+            <div class="form-field">
+              <label for="signin-code">Code from the email</label>
+              <input class="field" id="signin-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,9}" maxlength="9" required>
+            </div>
+            <button class="button button--green button--caps" type="submit">Sign in</button>
+            <button class="text-button" type="button" data-code-back>Use a different email or send a new code</button>
+            <p class="form-status" data-form-status role="status" tabindex="-1" hidden></p>
+          </form>
+          <p class="panel__foot">Not a member yet? <a href="join.html">Register here</a>.</p>
+        </div>
+
+        <!-- Signed in, but no membership found for this email -->
+        <div class="panel panel--narrow" data-state="no-member" hidden>
+          <h2 class="panel__title">No membership found</h2>
+          <p class="prose">You are signed in as <strong data-signed-in-email></strong>, but we have no membership registered with this email address.</p>
+          <div class="mission__actions">
+            <a class="button button--green button--caps" href="join.html">Register as a member</a>
+            <button class="text-button" type="button" data-sign-out>Sign out</button>
+          </div>
+        </div>
+
+        <!-- Member -->
+        <div class="account__grid" data-state="member" hidden>
+          <div class="account__main">
+            <div class="panel">
+              <div class="panel__head">
+                <div>
+                  <p class="eyebrow">Welcome</p>
+                  <h2 class="panel__title" data-member-name></h2>
+                </div>
+                <span class="badge" data-member-status></span>
+              </div>
+              <dl class="facts-list">
+                <div><dt>Membership number</dt><dd data-member-reference></dd></div>
+                <div><dt>Membership type</dt><dd data-member-plan></dd></div>
+                <div><dt>Member since</dt><dd data-member-joined></dd></div>
+                <div><dt>Paid until</dt><dd data-member-expires></dd></div>
+              </dl>
+              <p class="notice-inline" data-payment-message hidden></p>
+            </div>
+
+            <div class="panel" id="pay">
+              <h2 class="panel__title">Pay or renew your dues</h2>
+              <p class="prose" data-dues-text></p>
+
+              <div class="pay-options">
+                <div class="pay-option" data-card-option hidden>
+                  <h3 class="pay-option__title">Pay by card</h3>
+                  <p>Pay securely online with a debit or credit card. Your membership updates as soon as the payment goes through.</p>
+                  <button class="button button--green button--caps" type="button" data-pay-card>Pay by card</button>
+                </div>
+
+                <div class="pay-option">
+                  <h3 class="pay-option__title">Pay by bank transfer or standing order</h3>
+                  <dl class="bank" data-bank-details></dl>
+                  <p data-bank-missing>NCL will publish the bank details here soon. In the meantime, <a href="contact.html">contact us</a> to pay.</p>
+                  <p>Use <strong data-member-reference></strong> as the payment reference. Then tell us below, and we will confirm your payment once it reaches our account.</p>
+                  <form class="stack" data-report-payment novalidate>
+                    <div class="form-grid">
+                      <div class="form-field">
+                        <label for="pay-method">How did you pay?</label>
+                        <select class="field" id="pay-method" name="method" required>
+                          <option value="bank_transfer">Bank transfer</option>
+                          <option value="standing_order">Standing order</option>
+                        </select>
+                      </div>
+                      <div class="form-field">
+                        <label for="pay-date">Date paid or first payment</label>
+                        <input class="field" id="pay-date" name="paid_on" type="date" required>
+                      </div>
+                      <div class="form-field form-field--wide">
+                        <label for="pay-note">Anything we should know (optional)</label>
+                        <input class="field" id="pay-note" name="note" type="text" maxlength="500">
+                      </div>
+                    </div>
+                    <button class="button button--green button--caps" type="submit">I have paid</button>
+                    <p class="form-status" data-form-status role="status" tabindex="-1" hidden></p>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h2 class="panel__title">Payment history</h2>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead><tr><th scope="col">Date</th><th scope="col">Method</th><th scope="col">Amount</th><th scope="col">Covers</th><th scope="col">Status</th></tr></thead>
+                  <tbody data-payments></tbody>
+                </table>
+              </div>
+              <p class="panel__foot" data-no-payments hidden>No payments yet.</p>
+            </div>
+          </div>
+
+          <aside class="account__side">
+            <div class="panel">
+              <h2 class="panel__title">Your details</h2>
+              <p class="panel__note">To change your name, email or membership type, <a href="contact.html">contact us</a>.</p>
+              <form class="stack" data-details novalidate>
+                <div class="form-field">
+                  <label for="d-phone">Phone</label>
+                  <input class="field" id="d-phone" name="phone" type="tel" autocomplete="tel" maxlength="30">
+                </div>
+                <div class="form-field">
+                  <label for="d-occupation">Occupation</label>
+                  <input class="field" id="d-occupation" name="occupation" type="text" maxlength="120">
+                </div>
+                <div class="form-field">
+                  <label for="d-address1">Address</label>
+                  <input class="field" id="d-address1" name="address_line1" type="text" autocomplete="address-line1" required maxlength="160">
+                </div>
+                <div class="form-field">
+                  <label for="d-address2">Address line 2 (optional)</label>
+                  <input class="field" id="d-address2" name="address_line2" type="text" autocomplete="address-line2" maxlength="160">
+                </div>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="d-city">Town or city</label>
+                    <input class="field" id="d-city" name="city" type="text" autocomplete="address-level2" required maxlength="80">
+                  </div>
+                  <div class="form-field">
+                    <label for="d-postcode">Postcode</label>
+                    <input class="field" id="d-postcode" name="postcode" type="text" autocomplete="postal-code" required minlength="5" maxlength="10">
+                  </div>
+                </div>
+                <label class="check">
+                  <input type="checkbox" name="consent_updates">
+                  <span>Send me NCL news and updates by email</span>
+                </label>
+                <button class="button button--green button--caps" type="submit">Save my details</button>
+                <p class="form-status" data-form-status role="status" tabindex="-1" hidden></p>
+              </form>
+            </div>
+            <p class="account__signout">Signed in as <span data-signed-in-email></span>. <button class="text-button" type="button" data-sign-out>Sign out</button></p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>

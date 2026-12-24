@@ -1,5 +1,6 @@
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+// Fallback captions; the page's own [data-slide-text] blocks (edited in the website editor) win.
 const SLIDES = [
   {
     headline: ['One Community', 'In Leeds'],
@@ -53,6 +54,23 @@ function initSlider() {
   if (!slider) return;
 
   const images = [...slider.querySelectorAll('[data-slide]')];
+  const textBlocks = [...slider.querySelectorAll('[data-slide-text]')];
+  const part = (block, name) => block.querySelector(`[data-part="${name}"]`)?.textContent.trim() ?? '';
+  const slides = textBlocks.length
+    ? textBlocks.map((block) => ({ headline: [part(block, 'line1'), part(block, 'line2')], title: part(block, 'title'), meta: part(block, 'meta'), text: part(block, 'text') }))
+    : SLIDES;
+  // One dot per slide, however many slides there are.
+  const dotsWrap = slider.querySelector('.hero__dots');
+  if (dotsWrap) {
+    dotsWrap.replaceChildren(...images.map((_, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = `hero__dot${i === 0 ? ' is-active' : ''}`;
+      dot.dataset.dot = '';
+      dot.setAttribute('aria-label', `Show slide ${i + 1}`);
+      return dot;
+    }));
+  }
   const headline = slider.querySelector('[data-headline]');
   const title = slider.querySelector('[data-caption-title]');
   const meta = slider.querySelector('[data-caption-meta]');
@@ -60,7 +78,8 @@ function initSlider() {
   const prevCount = slider.querySelector('[data-prev-count]');
   const nextCount = slider.querySelector('[data-next-count]');
   const dots = [...slider.querySelectorAll('[data-dot]')];
-  const total = images.length;
+  const total = Math.min(images.length, slides.length);
+  if (!total) return;
   let index = 0;
   let timer = null;
 
@@ -69,9 +88,9 @@ function initSlider() {
 
   const show = (next) => {
     index = wrap(next);
-    const slide = SLIDES[index];
+    const slide = slides[index];
     images.forEach((image, i) => image.classList.toggle('is-active', i === index));
-    headline.replaceChildren(slide.headline[0], document.createElement('br'), slide.headline[1]);
+    headline.replaceChildren(slide.headline[0], ...(slide.headline[1] ? [document.createElement('br'), slide.headline[1]] : []));
     title.textContent = slide.title;
     meta.textContent = slide.meta;
     text.textContent = slide.text;
@@ -97,6 +116,7 @@ function initSlider() {
   slider.addEventListener('focusin', stop);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
 
+  show(0);
   start();
 }
 
@@ -105,7 +125,19 @@ function initFader() {
   if (!fader) return;
 
   const items = [...fader.querySelectorAll('[data-fader-item]')];
+  const dotsWrap = fader.querySelector('.dots');
+  if (dotsWrap) {
+    dotsWrap.replaceChildren(...items.map((_, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = `dots__dot${i === 0 ? ' is-active' : ''}`;
+      dot.dataset.faderDot = '';
+      dot.setAttribute('aria-label', `Show photo ${i + 1}`);
+      return dot;
+    }));
+  }
   const dots = [...fader.querySelectorAll('[data-fader-dot]')];
+  if (items.length < 2) return;
   let index = 0;
   let timer = null;
 
