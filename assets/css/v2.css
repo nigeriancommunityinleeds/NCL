@@ -1221,7 +1221,7 @@ html:not(.ed-on) .form-embed__placeholder { visibility: hidden; }
    --------------------------------------------------------------------------- */
 .v2 .pillars { padding-block: clamp(4rem, 2rem + 6vw, 6rem); background: var(--bg-alt); }
 .pillars__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
-.v2 .pillar { padding: 2rem 1.75rem; border-top: 3px solid var(--accent); border-radius: 4px 4px 14px 14px; background: var(--surface); }
+.v2 .pillar { padding: 2rem 1.75rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .v2 .pillar__title { font: 600 1.375rem/1.25 var(--font-heading); color: var(--ink); }
 .v2 .pillar p { margin-top: 0.9rem; color: var(--body); line-height: 1.7; }
 @media (max-width: 62rem) { .pillars__grid { grid-template-columns: minmax(0, 1fr); } }
@@ -1263,7 +1263,8 @@ html:not(.ed-on) .form-embed__placeholder { visibility: hidden; }
 .cal__filter:has(input:not(:checked)) { color: var(--muted); }
 .v2 .cal__hint { font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
 .cal-next { display: grid; gap: 0.4rem; margin-top: 0.6rem; }
-.v2 .cal-next__open { display: grid; gap: 0.15rem; width: 100%; padding: 0.55rem 0.7rem; border: 0; border-left: 3px solid var(--c); border-radius: 6px; background: var(--bg-alt); text-align: left; cursor: pointer; }
+.v2 .cal-next__open { position: relative; display: grid; gap: 0.15rem; width: 100%; padding: 0.55rem 0.7rem 0.55rem 1.6rem; border: 0; border-radius: 8px; background: var(--bg-alt); text-align: left; cursor: pointer; }
+.cal-next__open::before { content: ""; position: absolute; left: 0.65rem; top: 0.85rem; width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--c); }
 .v2 .cal-next__open:hover { background: color-mix(in srgb, var(--c) 12%, var(--surface)); }
 .v2 .cal-next__title { font: 700 0.875rem/1.35 var(--font-body); color: var(--ink); }
 .v2 .cal-next__when { font-size: 0.8125rem; color: var(--muted); }
@@ -1288,14 +1289,15 @@ html:not(.ed-on) .form-embed__placeholder { visibility: hidden; }
 .cal-day__events > li { min-width: 0; }
 .v2 .cal-chip {
   display: flex; align-items: baseline; gap: 0.3rem; width: 100%; padding: 0.25rem 0.4rem; overflow: hidden;
-  border: 0; border-left: 3px solid var(--c); border-radius: 4px; background: color-mix(in srgb, var(--c) 14%, var(--surface));
+  border: 0; border-radius: 4px; background: color-mix(in srgb, var(--c) 16%, var(--surface));
   font: 600 0.75rem/1.25 var(--font-body); color: var(--ink); text-align: left; white-space: nowrap; cursor: pointer;
   transition: background-color 0.15s;
 }
 .v2 .cal-chip:hover { background: color-mix(in srgb, var(--c) 26%, var(--surface)); }
-.v2 .cal-chip--allday { background: var(--c); border-left-color: var(--c); color: #fff; }
+.v2 .cal-chip--allday { background: var(--c); color: #fff; }
 .v2 .cal-chip--allday:hover { background: color-mix(in srgb, var(--c) 85%, #000); }
 .v2 .cal-chip--cont { border-radius: 0 4px 4px 0; }
+.v2 .cal-chip:not(.cal-chip--allday)::before { content: ""; flex: none; align-self: center; width: 0.45rem; height: 0.45rem; border-radius: 999px; background: var(--c); }
 .cal-chip__time { flex: none; font-weight: 800; font-variant-numeric: tabular-nums; }
 .cal-chip__title { overflow: hidden; text-overflow: ellipsis; }
 
