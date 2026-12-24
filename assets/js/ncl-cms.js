@@ -113,7 +113,7 @@ async function startPageScripts() {
   done();
   await import('./main.js?v=2');
   await import('./v2.js?v=6');
-  await import('./ncl-site.js?v=18');
+  await import('./ncl-site.js?v=21');
 }
 
 if (editing) {

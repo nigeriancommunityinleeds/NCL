@@ -32,10 +32,10 @@
   <script>try{if(localStorage.getItem('ncl-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
   <script>if(/\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/(index)?\.html$/,'')+location.search+location.hash)</script>
   <link rel="stylesheet" href="assets/css/main.css">
-  <link rel="stylesheet" href="assets/css/v2.css?v=34">
+  <link rel="stylesheet" href="assets/css/v2.css?v=37">
   <!-- Content edited in the website editor is applied first (ncl-cms.js), then the page scripts start. -->
   <script>document.documentElement.classList.add('cms-wait');setTimeout(function(){document.documentElement.classList.remove('cms-wait')},900)</script>
-  <script src="assets/js/ncl-cms.js?v=20" type="module"></script>
+  <script src="assets/js/ncl-cms.js?v=23" type="module"></script>
   <link rel="preconnect" href="https://wdfclfomzffdfkzptnen.supabase.co" crossorigin>
   {{headExtra}}
   {{analytics}}
@@ -92,10 +92,10 @@
           <ul class="submenu">
             <li><a href="news.html">News</a></li>
             <li><a href="events.html" data-nav="events">Events</a></li>
+            <li><a href="calendar.html" data-nav="calendar">Calendar</a></li>
             <li><a href="gallery.html">Gallery</a></li>
           </ul>
         </li>
-        <li><a href="welfare.html" data-nav="welfare">Welfare</a></li>
         <li class="has-submenu">
           <a href="programmes.html" data-nav="programmes">Programmes
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
@@ -104,6 +104,16 @@
             <li><a href="programmes.html#excel">Excel@NCL school</a></li>
             <li><a href="programmes.html#lacon">LACoN tournament</a></li>
             <li><a href="programmes.html#gala">Gala awards night</a></li>
+          </ul>
+        </li>
+        <li class="has-submenu">
+          <a href="youth.html">Groups
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+          </a>
+          <ul class="submenu">
+            <li><a href="youth.html" data-nav="youth">Youth community (NYCL)</a></li>
+            <li><a href="womens-group.html" data-nav="womens-group">Women's Group</a></li>
+            <li><a href="welfare.html#professionals">Professionals Welfare Team</a></li>
           </ul>
         </li>
         <li class="has-submenu">
@@ -121,6 +131,7 @@
           </a>
           <ul class="submenu">
             <li><a href="join.html">Become a member</a></li>
+            <li><a href="welfare.html" data-nav="welfare">Welfare and support</a></li>
           </ul>
         </li>
         <li><a href="contact.html" data-nav="contact">Contact</a></li>
@@ -150,9 +161,12 @@
       <li><a href="about.html">About</a></li>
       <li><a href="news.html">News</a></li>
       <li><a href="events.html">Events</a></li>
+      <li><a href="calendar.html">Calendar</a></li>
       <li><a href="gallery.html">Gallery</a></li>
-      <li><a href="welfare.html">Welfare</a></li>
       <li><a href="programmes.html">Programmes</a></li>
+      <li><a href="youth.html">Youth community (NYCL)</a></li>
+      <li><a href="womens-group.html">Women's Group</a></li>
+      <li><a href="welfare.html">Welfare and support</a></li>
       <li><a href="nigeria-house.html">Projects</a></li>
       <li><a href="membership.html">Membership</a></li>
       <li><a href="contact.html">Contact</a></li>
@@ -221,6 +235,9 @@
           <li><a href="about.html#trustees">Board of Trustees</a></li>
           <li><a href="programmes.html">Our Programmes</a></li>
           <li><a href="events.html">Events and Activities</a></li>
+          <li><a href="calendar.html">Events Calendar</a></li>
+          <li><a href="youth.html">Youth Community (NYCL)</a></li>
+          <li><a href="womens-group.html">Women's Group</a></li>
           <li><a href="news.html">News</a></li>
           <li><a href="gallery.html">Gallery</a></li>
           <li><a href="welfare.html">Welfare and Support</a></li>

@@ -6,57 +6,72 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nigerialeeds.org.uk/contact</loc>
+    <loc>https://nigerialeeds.org.uk/calendar</loc>
     <lastmod>2026-12-24</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nigerialeeds.org.uk/contact</loc>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nigerialeeds.org.uk/events</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nigerialeeds.org.uk/gallery</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nigerialeeds.org.uk/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://nigerialeeds.org.uk/join</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nigerialeeds.org.uk/membership</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nigerialeeds.org.uk/news</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nigerialeeds.org.uk/nigeria-house</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nigerialeeds.org.uk/privacy</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nigerialeeds.org.uk/programmes</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nigerialeeds.org.uk/welfare</loc>
+    <lastmod>2026-12-24</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nigerialeeds.org.uk/womens-group</loc>
+    <lastmod>2026-12-24</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nigerialeeds.org.uk/youth</loc>
     <lastmod>2026-12-24</lastmod>
     <priority>0.8</priority>
   </url>

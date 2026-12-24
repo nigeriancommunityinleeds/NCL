@@ -932,5 +932,7 @@ document.querySelectorAll('[data-join]').forEach((card) => quietly(import('./ncl
 document.querySelectorAll('[data-news-feed]').forEach((list) => quietly(loadNews(list)));
 document.querySelectorAll('[data-news-article]').forEach((container) => quietly(loadArticle(container)));
 document.querySelectorAll('[data-dues]').forEach((container) => quietly(loadDues(container)));
+// The events calendar (calendar.html).
+document.querySelectorAll('[data-calendar]').forEach((root) => quietly(import('./ncl-calendar.js?v=3').then(({ startCalendar }) => startCalendar(root))));
 quietly(loadSettings());
 initForms();
