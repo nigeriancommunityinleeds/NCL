@@ -1,6 +1,6 @@
 // Draws a form made in the admin form builder, and reads its answers back.
 // Used by form.html?f=slug, the membership page and the admin preview. No side effects.
-import { h } from './ncl-core.js';
+import { h } from './ncl-core.js?v=2';
 
 export const FIELD_TYPES = {
   short: 'Short answer',

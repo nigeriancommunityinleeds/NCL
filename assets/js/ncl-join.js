@@ -2,7 +2,7 @@
 // The questions come from the membership form in the admin form builder, so staff can reword them or add
 // their own (extra questions go in the Background step, tick boxes in Confirm). Until those load, the
 // built-in copy in ncl-member-form.js is shown. Answers are sent once, from the last step, with submit_form.
-import { h, rest } from './ncl-core.js';
+import { h, rest } from './ncl-core.js?v=2';
 import { answerText, readAnswers } from './ncl-forms.js?v=3';
 import { FAMILY_AGES, FAMILY_LIMIT, FAMILY_RELATIONSHIPS, MEMBER_FIELDS, MEMBER_PLANS } from './ncl-member-form.js?v=2';
 

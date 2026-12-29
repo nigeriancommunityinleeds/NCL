@@ -18,9 +18,10 @@ Repo: https://github.com/nigeriancommunityinleeds/NCL (commit author must be `ni
 
 ## Design
 - Every page uses the redesign: the original BigHearts section layout dressed in the YCIE / YCD style, light by default with a dark mode switch (saved in localStorage `ncl-theme`). The owner sends screenshots and wants each section matched closely, including on phones.
-- Styles: `assets/css/main.css` (base layout) then `assets/css/v2.css` (the redesign, scoped under `body.v2`, colour tokens at its top). `assets/js/v2.js` holds the theme switch and the scroll reveal. Bump the `?v=` numbers in `src/layout.html` after changing either file.
-- Fonts: Fraunces (headings and wordmark), Nunito Sans (body and labels, sentence case, no uppercase tracked labels), Mrs Saint Delafield (chairman's signature).
+- Styles: `assets/css/main.css` (base layout), `assets/css/v2.css` (the redesign, scoped under `body.v2`, colour tokens at its top) then `assets/css/theme.css` (the site theme layer: deep green `#122f2b`, teal green `#00705d`, and Union Jack red `#c8102e` for CTAs and accent text; Poppins headings, Work Sans labels; 80px header with dropdown menu, 650px hero animation, 400px inner banners; loaded last so it wins the cascade, light and dark tokens both defined there). `assets/js/v2.js` holds the theme switch and the scroll reveal. Bump the `?v=` numbers in `src/layout.html` after changing a stylesheet.
+- Fonts: Poppins (headings and wordmark), Work Sans (menu, buttons and labels), Open Sans (body and submenus), loaded from Google Fonts in `src/layout.html`. The old Fraunces / Nunito Sans / Mrs Saint Delafield stack is no longer loaded.
 - All text comes from the current NCL site (https://nigerialeeds.org.uk). Do not invent figures, dates or claims.
+- Colour rule (owner's instruction): only the CTA / accent red uses the Union Jack red `#c8102e`. Keep deep green `#122f2b` and teal green `#00705d` everywhere else (backgrounds, links, tags, progress, hovers). Use the light red tint `--on-deep-accent` for accent text sitting on deep green.
 
 ## Open items
 - Photos are hotlinked from nigerialeeds.org.uk (`www.` does not resolve; use the bare domain). They should be copied into the project and converted to WebP.

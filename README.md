@@ -6,7 +6,9 @@ Static site for Nigerian Community Leeds (NCL): plain HTML, CSS and JavaScript, 
 
 - `src/layout.html` – shared head, header, menu and footer
 - `src/pages/*.html` – the content of each page
-- `assets/css/main.css`, `assets/js/main.js` – styles and behaviour
+- `assets/css/main.css`, `assets/js/main.js` - base styles and behaviour
+- `assets/css/v2.css`, `assets/js/v2.js` - redesign layer, dark mode and scroll reveal
+- `assets/css/theme.css` - site theme layer (header, hero, type, colours), loaded last
 - `*.html` in the root – the built pages (generated, do not edit by hand)
 
 ## Build

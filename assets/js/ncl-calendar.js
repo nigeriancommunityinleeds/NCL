@@ -1,8 +1,10 @@
-// The events calendar (calendar.html), laid out like the Outlook and Teams calendars:
-// a month grid with Today and previous/next, an agenda list (the default on phones), category filters,
-// and a details card for each event with links to add it to Outlook, Google or any calendar app.
-// Events come from the same database table as the Events page, so anything added in Admin > Events shows here.
-import { h, rest } from './ncl-core.js';
+// The events calendar (calendar.html): a month grid with month tabs, a year and
+// category picker, selected-day event list, and a "List Schedule" sidebar.
+// Events come from the same database table as the Events page, so anything added
+// in Admin > Events shows here. Each event opens a details card with links to add
+// it to Outlook, Google or any calendar app.
+import { h, rest } from './ncl-core.js?v=2';
+import { eventCover } from './ncl-covers.js?v=2';
 
 const LONDON = 'Europe/London';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -10,9 +12,9 @@ const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 
 // One colour per kind of event, matching the event covers. Anything else gets the NCL green.
 const COLOURS = {
-  "Education": '#2f7d4f', "Health": '#1b8a7a', "Members' meeting": '#5b6a62', "Welfare": '#b5532f',
-  "Women's Group": '#a43a6f', "Fundraising": '#a6802a', "Youth (NYCL)": '#1f6f94', "Sport": '#008751',
-  "Family": '#2b6fa3', "Celebration": '#008751', "Heritage": '#8a5a2b',
+  'Education': '#2f7d4f', 'Health': '#1b8a7a', "Members' meeting": '#5b6a62', 'Welfare': '#b5532f',
+  "Women's Group": '#a43a6f', 'Fundraising': '#a6802a', 'Youth (NYCL)': '#1f6f94', 'Sport': '#008751',
+  'Family': '#2b6fa3', 'Celebration': '#008751', 'Heritage': '#8a5a2b',
 };
 const colourOf = (category) => COLOURS[category] || '#008751';
 
@@ -44,10 +46,11 @@ function timeText(date) {
   return `${hour}${mm ? `:${String(mm).padStart(2, '0')}` : ''}${hh < 12 ? 'am' : 'pm'}`;
 }
 const longDate = new Intl.DateTimeFormat('en-GB', { timeZone: LONDON, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const shortDate = new Intl.DateTimeFormat('en-GB', { timeZone: LONDON, day: 'numeric', month: 'short', year: 'numeric' });
 
 // Turn a database row into what the calendar needs.
 function prepare(row) {
-  const event = { ...row, colour: colourOf(row.category) };
+  const event = { ...row, colour: colourOf(row.category), cover: eventCover(row) };
   if (row.starts_at) {
     const start = new Date(row.starts_at);
     const end = row.ends_at ? new Date(row.ends_at) : null;
@@ -133,10 +136,13 @@ export async function startCalendar(root) {
     if (!hasThisMonth && next) [year, month] = next.firstDay.split('-').map(Number);
   }
   let view = params.get('view') === 'agenda' || (!params.get('view') && narrow.matches) ? 'agenda' : 'month';
-  const hidden = new Set();
+  let activeCategory = 'all';
+  let selectedDay = null;
 
   const categories = [...new Set(events.map((e) => e.category || 'Other'))].sort();
-  const title = h('h2', { class: 'cal__title', id: 'cal-title', 'aria-live': 'polite' });
+  const title = h('h2', { class: 'cal__title', id: 'cal-title' }, 'Events Calendar');
+  const monthLabel = h('span', { class: 'cal__month-label', 'aria-live': 'polite' });
+  const count = h('span', { class: 'cal__count', 'aria-live': 'polite' });
   const body = h('div', { class: 'cal__body' });
   const viewButtons = {
     month: h('button', { type: 'button', class: 'cal__seg', 'aria-pressed': 'false' }, svg('grid'), 'Month'),
@@ -145,12 +151,22 @@ export async function startCalendar(root) {
   const todayButton = h('button', { type: 'button', class: 'cal__btn' }, 'Today');
   const prevButton = h('button', { type: 'button', class: 'cal__icon-btn', 'aria-label': 'Previous month' }, svg('prev'));
   const nextButton = h('button', { type: 'button', class: 'cal__icon-btn', 'aria-label': 'Next month' }, svg('next'));
+  const monthTabs = h('div', { class: 'cal__tabs', 'aria-label': 'Months' });
 
-  const legend = h('ul', { class: 'cal__legend' }, categories.map((category) => {
-    const box = h('input', { type: 'checkbox', checked: true });
-    box.addEventListener('change', () => { if (box.checked) hidden.delete(category); else hidden.add(category); render(); });
-    return h('li', {}, h('label', { class: 'cal__filter', style: `--c:${colourOf(category)}` }, box, h('span', { class: 'cal__dot', 'aria-hidden': 'true' }), category));
-  }));
+  const yearSelect = h('select', { class: 'cal__select cal__year', 'aria-label': 'Select year' });
+  yearSelect.addEventListener('change', () => {
+    year = Number(yearSelect.value);
+    selectedDay = null;
+    render();
+  });
+  const categorySelect = h('select', { class: 'cal__select cal__cat', 'aria-label': 'Filter by category' },
+    h('option', { value: 'all' }, 'All categories'),
+    categories.map((category) => h('option', { value: category }, category)));
+  categorySelect.addEventListener('change', () => {
+    activeCategory = categorySelect.value;
+    selectedDay = null;
+    render();
+  });
 
   // The details card, like the peek card in Outlook.
   const dialog = h('dialog', { class: 'cal-peek', 'aria-labelledby': 'cal-peek-title' });
@@ -159,11 +175,11 @@ export async function startCalendar(root) {
 
   function openEvent(event, opener) {
     const file = new Blob([icsFile(event)], { type: 'text/calendar' });
-    const close = h('button', { type: 'button', class: 'cal-peek__close', 'aria-label': 'Close' }, svg('close'));
+    const close = h('button', { type: 'button', class: `cal-peek__close${event.cover ? '' : ' cal-peek__close--plain'}`, 'aria-label': 'Close' }, svg('close'));
     close.addEventListener('click', () => dialog.close());
     const canAdd = Boolean(event.starts_at);
     dialog.replaceChildren(
-      event.image_url && h('img', { class: 'cal-peek__cover', src: event.image_url, alt: event.image_alt || '' }),
+      event.cover && h('img', { class: 'cal-peek__cover', src: event.cover, alt: event.image_url ? event.image_alt || '' : '' }),
       close,
       h('div', { class: 'cal-peek__body', style: `--c:${event.colour}` },
         h('p', { class: 'cal-peek__cat' }, h('span', { class: 'cal__dot', 'aria-hidden': 'true' }), event.category || 'Event'),
@@ -185,15 +201,16 @@ export async function startCalendar(root) {
     dialog.showModal();
   }
 
-  const chip = (event, { continued = false } = {}) => {
-    const button = h('button', { type: 'button', class: `cal-chip${event.allDay ? ' cal-chip--allday' : ''}${continued ? ' cal-chip--cont' : ''}`, style: `--c:${event.colour}` },
+  const chip = (event) => {
+    const button = h('button', { type: 'button', class: `cal-chip${event.allDay ? ' cal-chip--allday' : ''}`, style: `--c:${event.colour}` },
       event.short && h('span', { class: 'cal-chip__time' }, event.short), h('span', { class: 'cal-chip__title' }, event.title));
     button.addEventListener('click', () => openEvent(event, button));
     return button;
   };
 
-  const visible = () => events.filter((e) => !hidden.has(e.category || 'Other'));
+  const visible = () => events.filter((e) => activeCategory === 'all' || (e.category || 'Other') === activeCategory);
   const monthKey = () => `${year}-${String(month).padStart(2, '0')}`;
+  const eventsOnDay = (shown, key) => shown.filter((e) => e.firstDay && e.firstDay <= key && e.lastDay >= key);
 
   function tbcBlock(list) {
     if (!list.length) return null;
@@ -202,9 +219,62 @@ export async function startCalendar(root) {
       h('ul', {}, list.map((event) => h('li', {}, chip(event)))));
   }
 
+  function dayPanelNodes() {
+    const shown = visible();
+    const label = selectedDay ? longDate.format(new Date(`${selectedDay}T12:00:00Z`)) : '';
+    const dayEvents = selectedDay ? eventsOnDay(shown, selectedDay) : [];
+    const head = h('div', { class: 'cal-daypanel__head' },
+      h('div', {},
+        h('p', { class: 'cal-daypanel__eyebrow' }, 'Events on'),
+        h('h3', { class: 'cal-daypanel__title' }, selectedDay ? label : 'Pick a day')),
+      dayEvents.length > 0 && h('span', { class: 'cal-daypanel__count' }, `${dayEvents.length} ${dayEvents.length === 1 ? 'event' : 'events'}`));
+    const nodes = [head];
+    if (dayEvents.length) {
+      nodes.push(h('ul', { class: 'cal-daypanel__list' }, dayEvents.map((event) => {
+        const meta = [event.time, event.venue].filter(Boolean).join(' · ') || event.category || 'Event';
+        const open = h('button', { type: 'button', class: 'cal-dayrow', style: `--c:${event.colour}` },
+          h('span', { class: 'cal-dayrow__top' },
+            h('span', { class: 'cal-dayrow__tag' }, event.category || 'Event'),
+            h('span', { class: 'cal-dayrow__time' }, meta),
+            h('span', { class: 'cal-dayrow__go', 'aria-hidden': 'true' }, svg('arrow'))),
+          h('span', { class: 'cal-dayrow__title' }, event.title),
+          event.summary && h('span', { class: 'cal-dayrow__text' }, event.summary));
+        open.addEventListener('click', () => openEvent(event, open));
+        return h('li', {}, open);
+      })));
+    } else {
+      nodes.push(h('p', { class: 'cal-daypanel__empty' }, selectedDay ? 'No events on this day. Pick a day with a coloured dot, or switch to Agenda.' : 'Pick a day with a coloured dot to see its events.'));
+    }
+    return nodes;
+  }
+
+  function selectDay(key) {
+    selectedDay = key;
+    root.querySelectorAll('.cal-day[data-day]').forEach((td) => {
+      const on = td.dataset.day === key;
+      td.classList.toggle('is-selected', on);
+      td.querySelector('.cal-day__num')?.setAttribute('aria-pressed', String(on));
+    });
+    const panel = root.querySelector('.cal-daypanel');
+    if (panel) panel.replaceChildren(...dayPanelNodes());
+  }
+
+  function defaultSelection(mk) {
+    const shown = visible();
+    const has = (key) => eventsOnDay(shown, key).length > 0;
+    if (selectedDay && selectedDay.startsWith(mk) && has(selectedDay)) return selectedDay;
+    if (today.startsWith(mk) && has(today)) return today;
+    for (let d = 1; d <= daysIn(year, month); d += 1) {
+      const key = dayKey(year, month, d);
+      if (has(key)) return key;
+    }
+    return selectedDay && selectedDay.startsWith(mk) ? selectedDay : null;
+  }
+
   function renderMonth() {
     const mk = monthKey();
     const shown = visible();
+    selectedDay = defaultSelection(mk);
     const first = weekdayIndex(year, month, 1);
     const total = daysIn(year, month);
     const startKey = addDays(dayKey(year, month, 1), -first);
@@ -214,14 +284,36 @@ export async function startCalendar(root) {
       h('tbody', {}, Array.from({ length: weeks }, (_, w) => h('tr', {}, Array.from({ length: 7 }, (__, d) => {
         const key = addDays(startKey, w * 7 + d);
         const inMonth = key.startsWith(mk);
-        const dayEvents = shown.filter((e) => e.firstDay && e.firstDay <= key && e.lastDay >= key);
+        const dayEvents = eventsOnDay(shown, key);
         const [, , dd] = key.split('-').map(Number);
         const label = longDate.format(new Date(`${key}T12:00:00Z`));
-        return h('td', { class: `cal-day${inMonth ? '' : ' cal-day--out'}${key === today ? ' cal-day--today' : ''}${dayEvents.length ? ' cal-day--busy' : ''}` },
-          h('span', { class: 'cal-day__num' }, h('span', { class: 'visually-hidden' }, label), h('span', { 'aria-hidden': 'true' }, dd)),
-          dayEvents.length > 0 && h('ul', { class: 'cal-day__events' }, dayEvents.map((e) => h('li', {}, chip(e, { continued: e.firstDay < key && d !== 0 })))));
+        const selected = key === selectedDay;
+        const num = h('button', {
+          type: 'button',
+          class: 'cal-day__num',
+          'aria-pressed': String(selected),
+          'aria-label': `${label}${dayEvents.length ? `, ${dayEvents.length} ${dayEvents.length === 1 ? 'event' : 'events'}` : ', no events'}`,
+        }, dd);
+        num.addEventListener('click', () => selectDay(key));
+        const events = dayEvents.length > 0 ? h('div', { class: 'cal-day__events' },
+          dayEvents.slice(0, 2).map((event) => {
+            const bar = h('button', { type: 'button', class: 'cal-bar', style: `--c:${event.colour}` },
+              event.short && h('span', { class: 'cal-bar__time' }, event.short),
+              h('span', { class: 'cal-bar__title' }, event.title));
+            bar.addEventListener('click', (ev) => { ev.stopPropagation(); openEvent(event, bar); });
+            return bar;
+          }),
+          dayEvents.length > 2 && h('span', { class: 'cal-day__more' }, `+${dayEvents.length - 2} more`),
+          h('span', { class: 'cal-day__dots', 'aria-hidden': 'true' }, dayEvents.slice(0, 4).map((event) => h('i', { style: `--c:${event.colour}` })))) : null;
+        const td = h('td', { class: `cal-day${inMonth ? '' : ' cal-day--out'}${key === today ? ' cal-day--today' : ''}${dayEvents.length ? ' cal-day--busy' : ''}${selected ? ' is-selected' : ''}`, 'data-day': key }, num, events);
+        td.addEventListener('click', (ev) => { if (!ev.target.closest('button')) selectDay(key); });
+        return td;
       })))));
-    return [tbcBlock(shown.filter((e) => e.tbcMonth === mk)), h('div', { class: 'cal-grid__wrap' }, table)];
+    return [
+      tbcBlock(shown.filter((e) => e.tbcMonth === mk)),
+      h('div', { class: 'cal-grid__wrap' }, table),
+      h('section', { class: 'cal-daypanel', 'aria-live': 'polite' }, ...dayPanelNodes()),
+    ];
   }
 
   function renderAgenda() {
@@ -247,58 +339,110 @@ export async function startCalendar(root) {
     function agendaRow(event, key) {
       const date = key ? new Date(`${key}T12:00:00Z`) : null;
       const open = h('button', { type: 'button', class: 'cal-agenda__open' },
+        h('span', { class: 'cal-agenda__cat', style: `--c:${event.colour}` }, event.category || 'Event'),
         h('span', { class: 'cal-agenda__title' }, event.title),
+        event.summary && h('span', { class: 'cal-agenda__text' }, event.summary),
         h('span', { class: 'cal-agenda__meta' }, [event.time, event.venue].filter(Boolean).join(' · ') || event.category));
       open.addEventListener('click', () => openEvent(event, open));
       return h('li', { class: `cal-agenda__row${key === today ? ' cal-agenda__row--today' : ''}`, style: `--c:${event.colour}` },
         h('span', { class: 'cal-agenda__date', 'aria-hidden': !date ? 'false' : 'true' },
-          date ? [h('span', { class: 'cal-agenda__dow' }, WEEKDAYS[(date.getUTCDay() + 6) % 7].slice(0, 3)), h('span', { class: 'cal-agenda__dom' }, date.getUTCDate())] : h('span', { class: 'cal-agenda__tbc' }, 'TBC')),
-        h('span', { class: 'cal-agenda__bar', 'aria-hidden': 'true' }),
+          date ? [h('span', { class: 'cal-agenda__dow' }, WEEKDAYS[(date.getUTCDay() + 6) % 7].slice(0, 3)), h('span', { class: 'cal-agenda__dom' }, date.getUTCDate()), h('span', { class: 'cal-agenda__mon' }, MONTHS[date.getUTCMonth()].slice(0, 3))] : h('span', { class: 'cal-agenda__tbc' }, 'TBC')),
         h('span', { class: 'visually-hidden' }, key ? longDate.format(date) : event.when),
         open);
     }
   }
 
-  function render() {
-    title.textContent = view === 'month' ? `${MONTHS[month - 1]} ${year}` : `From ${MONTHS[month - 1]} ${year}`;
+  function updateNavControls() {
+    const years = new Set([todayY, year, todayY + 1]);
+    events.forEach((event) => {
+      if (event.firstDay && event.lastDay >= today) years.add(Number(event.firstDay.slice(0, 4)));
+      if (event.tbcMonth) years.add(Number(event.tbcMonth.slice(0, 4)));
+    });
+    yearSelect.replaceChildren(...[...years].sort((a, b) => a - b).map((y) => h('option', { value: String(y) }, String(y))));
+    yearSelect.value = String(year);
+    const tabs = [-1, 0, 1].map((offset) => {
+      let m = month + offset;
+      let y = year;
+      if (m < 1) { m = 12; y -= 1; }
+      if (m > 12) { m = 1; y += 1; }
+      const tab = h('button', {
+        type: 'button',
+        class: `cal__tab${offset === 0 ? ' is-active' : ''}`,
+        ...(offset === 0 ? { 'aria-current': 'date' } : {}),
+      }, `${MONTHS[m - 1]} ${y}`);
+      tab.addEventListener('click', () => { year = y; month = m; selectedDay = null; render(); });
+      return tab;
+    });
+    monthTabs.replaceChildren(...tabs);
+  }
+
+  function render({ animate = true } = {}) {
+    monthLabel.textContent = view === 'month' ? `${MONTHS[month - 1]} ${year}` : `From ${MONTHS[month - 1]} ${year}`;
+    const mk = monthKey();
+    const firstKey = `${mk}-01`;
+    const lastKey = `${mk}-${String(daysIn(year, month)).padStart(2, '0')}`;
+    const shown = visible();
+    const monthTotal = shown.filter((event) => (event.firstDay && event.firstDay <= lastKey && event.lastDay >= firstKey) || event.tbcMonth === mk).length;
+    const comingUp = shown.filter((event) => (event.firstDay && event.lastDay >= firstKey) || (event.tbcMonth && event.tbcMonth >= mk)).length;
+    count.textContent = view === 'month'
+      ? `${monthTotal} ${monthTotal === 1 ? 'event' : 'events'}`
+      : `${comingUp} coming up`;
     for (const [name, button] of Object.entries(viewButtons)) button.setAttribute('aria-pressed', String(view === name));
     root.dataset.view = view;
     body.replaceChildren(...(view === 'month' ? renderMonth() : renderAgenda()).filter(Boolean));
+    if (animate) {
+      body.classList.remove('cal__body--in');
+      void body.offsetWidth;
+      body.classList.add('cal__body--in');
+    }
+    updateNavControls();
     const query = new URLSearchParams(location.search);
-    query.set('m', monthKey());
+    query.set('m', mk);
     query.set('view', view);
     history.replaceState(null, '', `${location.pathname}?${query}${location.hash}`);
   }
 
-  const move = (step) => { month += step; if (month < 1) { month = 12; year -= 1; } if (month > 12) { month = 1; year += 1; } render(); };
+  const move = (step) => { month += step; if (month < 1) { month = 12; year -= 1; } if (month > 12) { month = 1; year += 1; } selectedDay = null; render(); };
   prevButton.addEventListener('click', () => move(-1));
   nextButton.addEventListener('click', () => move(1));
-  todayButton.addEventListener('click', () => { year = todayY; month = todayM; render(); });
-  viewButtons.month.addEventListener('click', () => { view = 'month'; render(); });
+  todayButton.addEventListener('click', () => { year = todayY; month = todayM; selectedDay = today; render(); });
+  viewButtons.month.addEventListener('click', () => { view = 'month'; selectedDay = null; render(); });
   viewButtons.agenda.addEventListener('click', () => { view = 'agenda'; render(); });
   root.addEventListener('keydown', (event) => {
-    if (event.target.closest('input, dialog')) return;
+    if (event.target.closest('input, select, dialog')) return;
     if (event.key === 'PageUp') { event.preventDefault(); move(-1); }
     if (event.key === 'PageDown') { event.preventDefault(); move(1); }
   });
 
-  const upcoming = events.filter((e) => e.firstDay && e.lastDay >= today).slice(0, 4);
-  const upNext = h('ul', { class: 'cal-next' }, upcoming.map((event) => {
-    const open = h('button', { type: 'button', class: 'cal-next__open', style: `--c:${event.colour}` },
-      h('span', { class: 'cal-next__title' }, event.title), h('span', { class: 'cal-next__when' }, `${event.when}${event.short ? `, ${event.short}` : ''}`));
-    open.addEventListener('click', () => openEvent(event, open));
-    return h('li', {}, open);
+  const upcoming = events.filter((e) => e.firstDay && e.lastDay >= today).slice(0, 6);
+  const schedule = h('ul', { class: 'cal-schedule' }, upcoming.map((event) => {
+    const item = h('button', { type: 'button', class: 'cal-schedule__item', style: `--c:${event.colour}` },
+      h('span', { class: 'cal-schedule__head' },
+        h('span', { class: 'cal-schedule__title' }, event.title),
+        h('span', { class: 'cal-schedule__date' }, event.firstDay ? shortDate.format(new Date(`${event.firstDay}T12:00:00Z`)) : event.when)),
+      h('span', { class: 'cal-schedule__meta' },
+        event.venue && h('span', { class: 'cal-schedule__meta-item' }, svg('pin'), event.venue),
+        event.time && h('span', { class: 'cal-schedule__meta-item' }, svg('clock'), event.time)),
+      event.summary && h('span', { class: 'cal-schedule__text' }, event.summary));
+    item.addEventListener('click', () => openEvent(event, item));
+    return h('li', {}, item);
   }));
 
   root.replaceChildren(
     h('div', { class: 'cal__bar' },
-      h('div', { class: 'cal__nav' }, todayButton, prevButton, nextButton, title),
-      h('div', { class: 'cal__views', role: 'group', 'aria-label': 'Calendar view' }, viewButtons.month, viewButtons.agenda)),
+      h('div', { class: 'cal__top' },
+        h('div', { class: 'cal__heading' },
+          title,
+          h('p', { class: 'cal__sub' }, monthLabel, h('span', { class: 'cal__sub-dot', 'aria-hidden': 'true' }, '·'), count)),
+        h('div', { class: 'cal__tools' },
+          h('label', { class: 'cal__pick' }, h('span', { class: 'cal__pick-label' }, 'Select Year'), yearSelect),
+          h('label', { class: 'cal__pick' }, h('span', { class: 'cal__pick-label' }, 'Category'), categorySelect),
+          todayButton,
+          h('div', { class: 'cal__views', role: 'group', 'aria-label': 'Calendar view' }, viewButtons.month, viewButtons.agenda))),
+      h('div', { class: 'cal__tabrow' }, prevButton, nextButton, monthTabs)),
     h('div', { class: 'cal__layout' },
       h('div', { class: 'cal__main' }, body),
-      h('aside', { class: 'cal__side', 'aria-label': 'Calendar options' },
-        upcoming.length > 0 && h('div', { class: 'cal__panel' }, h('h3', { class: 'cal__panel-title' }, 'Up next'), upNext),
-        h('div', { class: 'cal__panel' }, h('h3', { class: 'cal__panel-title' }, 'Show'), legend),
-        h('p', { class: 'cal__hint' }, 'Select an event to see the details and add it to your own calendar.'))));
+      h('aside', { class: 'cal__side', 'aria-label': 'Calendar schedule' },
+        upcoming.length > 0 && h('div', { class: 'cal__panel' }, h('h3', { class: 'cal__panel-title cal__panel-title--plain' }, 'List Schedule'), schedule))));
   render();
 }

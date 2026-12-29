@@ -21,7 +21,7 @@ const SLIDES = [
     text: 'Pupils and parents from the supplementary school at Richmond Hill Community Centre, running since 2007.',
   },
 ];
-const SLIDE_INTERVAL_MS = 7000;
+const SLIDE_INTERVAL_MS = 10000;
 const FADER_INTERVAL_MS = 5000;
 
 function initHeader() {
@@ -75,6 +75,7 @@ function initSlider() {
   const title = slider.querySelector('[data-caption-title]');
   const meta = slider.querySelector('[data-caption-meta]');
   const text = slider.querySelector('[data-caption-text]');
+  const content = slider.querySelector('.hero__content');
   const prevCount = slider.querySelector('[data-prev-count]');
   const nextCount = slider.querySelector('[data-next-count]');
   const dots = [...slider.querySelectorAll('[data-dot]')];
@@ -97,6 +98,12 @@ function initSlider() {
     prevCount.textContent = label(index - 1);
     nextCount.textContent = label(index + 1);
     dots.forEach((dot, i) => dot.classList.toggle('is-active', i === index));
+    // Restart the fade-in-bottom text animation for the new caption.
+    if (content) {
+      content.classList.remove('is-animating');
+      void content.offsetWidth;
+      content.classList.add('is-animating');
+    }
   };
 
   const stop = () => {
@@ -215,6 +222,135 @@ function initYear() {
   if (year) year.textContent = String(new Date().getFullYear());
 }
 
+// About page counters: rolling digits, triggered when the facts band scrolls into view.
+function initCounters() {
+  const facts = document.querySelector('.facts');
+  const values = [...document.querySelectorAll('.facts__grid dd')];
+  if (!facts || !values.length || reducedMotion.matches || !('IntersectionObserver' in window)) return;
+
+  const build = (dd, text) => {
+    const chars = [...text];
+    const digits = new Map();
+    for (let i = chars.length - 1, place = 0; i >= 0; i -= 1) {
+      if (/\d/.test(chars[i])) {
+        digits.set(i, { digit: Number(chars[i]), place });
+        place += 1;
+      }
+    }
+    const wrap = document.createElement('span');
+    wrap.className = 'odo';
+    wrap.setAttribute('aria-hidden', 'true');
+    const strips = [];
+    chars.forEach((ch, i) => {
+      const info = digits.get(i);
+      if (!info) {
+        const sep = document.createElement('span');
+        sep.className = 'odo-sep';
+        sep.textContent = ch;
+        wrap.append(sep);
+        return;
+      }
+      const digit = document.createElement('span');
+      digit.className = 'odo-digit';
+      const strip = document.createElement('span');
+      strip.className = 'odo-strip';
+      const steps = 20 + info.digit;
+      for (let s = 0; s <= steps; s += 1) {
+        const slot = document.createElement('span');
+        slot.textContent = String(s % 10);
+        strip.append(slot);
+      }
+      digit.append(strip);
+      wrap.append(digit);
+      strips.push({ strip, steps, place: info.place });
+    });
+    dd.setAttribute('aria-label', text);
+    dd.replaceChildren(wrap);
+    return strips;
+  };
+
+  const runs = values.map((dd) => build(dd, dd.textContent.trim()));
+  const play = () => {
+    runs.forEach((strips) => strips.forEach(({ strip, steps, place }) => {
+      strip.style.transitionDuration = `${(2.4 - place * 0.2).toFixed(2)}s`;
+      strip.style.transitionDelay = `${(place * 0.06).toFixed(2)}s`;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        strip.style.transform = `translateY(-${steps * 1.1}em)`;
+      }));
+    }));
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    play();
+  }, { threshold: 0.2, rootMargin: '0px 0px -6% 0px' });
+  observer.observe(facts);
+}
+
+// About page trustees: clicking a card opens a popup with the full profile.
+function initTrustees() {
+  const triggers = [...document.querySelectorAll('[data-member-open]')];
+  if (!triggers.length) return;
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'trustee-dialog';
+  dialog.setAttribute('aria-labelledby', 'trustee-dialog-name');
+  dialog.innerHTML = `
+    <div class="trustee-dialog__panel">
+      <button class="trustee-dialog__close" type="button" aria-label="Close trustee details">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="trustee-dialog__media"><img class="trustee-dialog__img" alt=""></div>
+      <div class="trustee-dialog__body">
+        <p class="eyebrow">Board of Trustees</p>
+        <h2 class="trustee-dialog__name" id="trustee-dialog-name"></h2>
+        <p class="trustee-dialog__role"></p>
+        <div class="trustee-dialog__bio"></div>
+      </div>
+    </div>`;
+  document.body.append(dialog);
+
+  const img = dialog.querySelector('.trustee-dialog__img');
+  const nameEl = dialog.querySelector('.trustee-dialog__name');
+  const roleEl = dialog.querySelector('.trustee-dialog__role');
+  const bioEl = dialog.querySelector('.trustee-dialog__bio');
+  const closeBtn = dialog.querySelector('.trustee-dialog__close');
+
+  const open = (card) => {
+    const photo = card.querySelector('.member__media img');
+    const name = card.querySelector('.member__name')?.textContent.trim() ?? '';
+    const role = card.querySelector('.member__role')?.textContent.trim() ?? '';
+    const bio = card.querySelector('.member__bio');
+    if (photo) {
+      img.src = photo.currentSrc || photo.src;
+      img.alt = `Portrait of ${name}`;
+    }
+    nameEl.textContent = name;
+    roleEl.textContent = role;
+    bioEl.replaceChildren();
+    if (bio && bio.textContent.trim()) {
+      [...bio.childNodes].forEach((node) => {
+        if (node.nodeType === 1 || (node.nodeType === 3 && node.textContent.trim())) bioEl.append(node.cloneNode(true));
+      });
+    } else {
+      const note = document.createElement('p');
+      note.textContent = 'A full biography for this trustee is not available yet.';
+      bioEl.append(note);
+    }
+    dialog.showModal();
+  };
+
+  triggers.forEach((btn) => btn.addEventListener('click', () => {
+    const card = btn.closest('.member');
+    if (card) open(card);
+  }));
+  closeBtn.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+}
+
 initHeader();
 initMenu();
 initSlider();
@@ -222,4 +358,6 @@ initFader();
 initContactForm();
 initMailtoForm();
 initReveal();
+initCounters();
+initTrustees();
 initYear();

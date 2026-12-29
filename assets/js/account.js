@@ -1,6 +1,6 @@
 // My membership: email-link sign-in, membership status, paying dues and updating contact details.
 import { authClient, effectiveStatus, formatDate, METHOD_LABELS, money, PAYMENT_STATUS, showStatus, STATUS_LABELS } from './ncl-auth.js';
-import { h, settings } from './ncl-core.js';
+import { h, settings } from './ncl-core.js?v=2';
 
 const db = authClient('ncl-member');
 const $ = (selector, root = document) => root.querySelector(selector);

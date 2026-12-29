@@ -5,9 +5,10 @@
 //   [data-announcement]  the site-wide notice from Settings
 //   form[data-db-form]   welfare, contact and membership forms that save to the database
 // Pages keep their built-in content if the database cannot be reached, so nothing breaks.
-import { h, rest, settings } from './ncl-core.js';
+import { h, rest, settings } from './ncl-core.js?v=2';
 import { cleanStory } from './ncl-cms-core.js?v=7';
-import { readAnswers, renderForm } from './ncl-forms.js?v=3';
+import { readAnswers, renderForm } from './ncl-forms.js?v=4';
+import { eventCover } from './ncl-covers.js?v=2';
 
 const ICONS = {
   pin: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
@@ -75,17 +76,8 @@ function eventItem(event) {
     actions.length > 0 && h('div', { class: 'happening__actions' }, actions));
 }
 
-// Photos from NCL's own events, used on cards until an event has its own photo.
-const EVENT_PHOTOS = ['img_1047', 'img_0846', 'img_0906', 'img_1036', 'img_0870', 'img_0935']
-  .map((name) => `https://nigerialeeds.org.uk/wp-content/uploads/2020/03/${name}-1024x683.jpg`);
-
 const eventHref = (slug) => `events.html?event=${encodeURIComponent(slug)}`;
-function eventPhoto(event) {
-  if (event.image_url) return event.image_url;
-  let hash = 0;
-  for (const char of event.slug || '') hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return EVENT_PHOTOS[hash % EVENT_PHOTOS.length];
-}
+const eventPhoto = (event) => eventCover(event);
 
 // Events page: one event as a card with a photo, a date tag, the details and a button.
 function eventCard(event, { past = false } = {}) {
@@ -125,20 +117,77 @@ function eventCard(event, { past = false } = {}) {
 async function loadEvents(list) {
   if (new URLSearchParams(location.search).get('event') && list.classList.contains('happenings--cards')) return;
   const when = list.dataset.when || 'upcoming';
+  const cards = list.classList.contains('happenings--cards');
+  const past = when === 'past';
   const limit = Number(list.dataset.limit) || 50;
   const now = new Date().toISOString();
   const query =
-    when === 'past'
+    past
       ? `is_ongoing=eq.false&starts_at=lt.${now}&order=starts_at.desc`
       : `or=(is_ongoing.eq.true,starts_at.is.null,ends_at.gte.${now},and(ends_at.is.null,starts_at.gte.${now}))&order=sort_order.asc,starts_at.asc.nullslast`;
-  const category = list.classList.contains('happenings--cards') ? new URLSearchParams(location.search).get('category') : null;
-  const rows = await rest(`/rest/v1/events?select=*&${query}${category ? `&category=eq.${encodeURIComponent(category)}` : ''}&limit=${limit}`);
+  const category = cards ? new URLSearchParams(location.search).get('category') : null;
+  const fetchLimit = cards && !past ? 200 : limit;
+  const rows = await rest(`/rest/v1/events?select=*&${query}${category ? `&category=eq.${encodeURIComponent(category)}` : ''}&limit=${fetchLimit}`);
   // Past events whose end date is still ahead are running now, so they belong in upcoming.
-  const shown = when === 'past' ? rows.filter((row) => !row.ends_at || row.ends_at < now) : rows;
+  const shown = past ? rows.filter((row) => !row.ends_at || row.ends_at < now) : rows;
   if (!shown.length) return;
-  const cards = list.classList.contains('happenings--cards');
-  if (category && when !== 'past') list.before(h('p', { class: 'news-filter' }, h('span', {}, `Events in ${category}`), h('a', { href: 'events.html' }, 'Show all events')));
-  list.replaceChildren(...shown.map((row) => (cards ? eventCard(row, { past: when === 'past' }) : eventItem(row))));
+  if (category && !past) list.before(h('p', { class: 'news-filter' }, h('span', {}, `Events in ${category}`), h('a', { href: 'events.html' }, 'Show all events')));
+  if (!cards) {
+    list.replaceChildren(...shown.slice(0, limit).map((row) => eventItem(row)));
+    list.dataset.live = '';
+    return;
+  }
+  if (past) {
+    list.replaceChildren(...shown.slice(0, limit).map((row) => eventCard(row, { past: true })));
+    list.dataset.live = '';
+    return;
+  }
+  const pageSize = Number(list.dataset.pageSize) || 9;
+  if (shown.length <= pageSize) {
+    list.replaceChildren(...shown.map((row) => eventCard(row)));
+    list.dataset.live = '';
+    return;
+  }
+  let page = 1;
+  const pages = Math.ceil(shown.length / pageSize);
+  list.parentElement.querySelector('.events-pager')?.remove();
+  const nums = h('div', { class: 'events-pager__nums' });
+  const status = h('p', { class: 'events-pager__status', 'aria-live': 'polite' });
+  const prev = h('button', { type: 'button', class: 'events-pager__btn events-pager__nav', 'aria-label': 'Previous page' }, 'Previous');
+  const next = h('button', { type: 'button', class: 'events-pager__btn events-pager__nav', 'aria-label': 'Next page' }, 'Next');
+  const pager = h('nav', { class: 'events-pager', 'aria-label': 'Events pages' }, prev, nums, next, status);
+  const scrollToList = () => {
+    const top = list.getBoundingClientRect().top + window.scrollY - 110;
+    window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const draw = (nextPage, { move = false } = {}) => {
+    page = Math.min(Math.max(1, nextPage), pages);
+    const from = (page - 1) * pageSize;
+    list.replaceChildren(...shown.slice(from, from + pageSize).map((row) => eventCard(row)));
+    prev.disabled = page === 1;
+    next.disabled = page === pages;
+    nums.replaceChildren(...Array.from({ length: pages }, (_, i) => {
+      const button = h('button', { type: 'button', class: 'events-pager__btn', 'aria-label': `Page ${i + 1}` }, String(i + 1));
+      if (i + 1 === page) button.setAttribute('aria-current', 'page');
+      button.addEventListener('click', () => {
+        draw(i + 1, { move: true });
+        nums.querySelector('[aria-current]')?.focus({ preventScroll: true });
+      });
+      return button;
+    }));
+    status.textContent = `Showing ${from + 1}–${Math.min(from + pageSize, shown.length)} of ${shown.length} events`;
+    if (move) scrollToList();
+  };
+  prev.addEventListener('click', () => {
+    draw(page - 1, { move: true });
+    nums.querySelector('[aria-current]')?.focus({ preventScroll: true });
+  });
+  next.addEventListener('click', () => {
+    draw(page + 1, { move: true });
+    nums.querySelector('[aria-current]')?.focus({ preventScroll: true });
+  });
+  list.after(pager);
+  draw(1);
   list.dataset.live = '';
 }
 
@@ -198,7 +247,7 @@ async function loadEventPage() {
   setMeta('meta[name="description"]', 'content', event.summary);
   setMeta('meta[property="og:title"]', 'content', event.title);
   setMeta('meta[property="og:description"]', 'content', event.summary);
-  setMeta('meta[property="og:image"]', 'content', eventPhoto(event));
+  setMeta('meta[property="og:image"]', 'content', new URL(eventPhoto(event), location.href).href);
 
   if (banner) {
     const image = banner.querySelector('.banner__image');
@@ -294,18 +343,23 @@ async function shareStory(title, url, button) {
 
 function newsCard(story) {
   const href = storyHref(story.slug);
-  const share = h('button', { class: 'story__share', type: 'button', 'aria-label': `Share “${story.title}”`, title: 'Share' }, icon('share'));
+  const share = h('button', { class: 'story__share', type: 'button', 'aria-label': `Share â€œ${story.title}â€`, title: 'Share' }, icon('share'));
   share.addEventListener('click', () => shareStory(story.title, new URL(href, location.href).href, share));
+  const tag = story.category
+    ? pill(story.category, newsHref('category', story.category), ' story__pill')
+    : h('span', { class: 'pill story__pill' }, 'News');
   return h('li', { class: 'story' },
     h('div', { class: 'story__media' },
       h('a', { class: 'story__media-link', href, tabindex: '-1', 'aria-hidden': 'true' },
         story.image_url
           ? h('img', { src: story.image_url, alt: '', loading: 'lazy' })
-          : h('span', { class: 'story__blank' }, h('img', { src: NEWS_LOGO, alt: '', loading: 'lazy' }))),
-      story.category && pill(story.category, newsHref('category', story.category), ' story__pill')),
+          : h('span', { class: 'story__blank' }, h('img', { src: NEWS_LOGO, alt: '', loading: 'lazy' })))),
     h('div', { class: 'story__body' },
+      tag,
       h('p', { class: 'story__date' }, h('time', { datetime: story.published_at }, formatLongDay(story.published_at))),
-      h('h3', { class: 'story__title' }, h('a', { href }, story.title))),
+      h('h3', { class: 'story__title' }, h('a', { href }, story.title)),
+      story.summary && h('p', { class: 'story__summary' }, story.summary),
+      h('a', { class: 'story__cta', href }, 'Read more')),
     h('div', { class: 'story__foot' },
       h('span', { class: 'story__by' }, icon('user'), byline(story)),
       share));
@@ -317,7 +371,7 @@ async function loadNews(list) {
   const filter = inListing && (
     (params.get('category') && { key: 'category', label: `Stories in ${params.get('category')}`, query: `&category=eq.${encodeURIComponent(params.get('category'))}` })
     || (params.get('tag') && { key: 'tag', label: `Stories tagged ${params.get('tag')}`, query: `&tags=cs.${encodeURIComponent(`{"${params.get('tag').replace(/["\\{}]/g, '')}"}`)}` })
-    || (plainQuery(params.get('q') || '') && { key: 'q', label: `Search results for “${plainQuery(params.get('q'))}”`, query: `&or=${encodeURIComponent(`(title.ilike."*${plainQuery(params.get('q'))}*",summary.ilike."*${plainQuery(params.get('q'))}*",body.ilike."*${plainQuery(params.get('q'))}*")`)}` }));
+    || (plainQuery(params.get('q') || '') && { key: 'q', label: `Search results for â€œ${plainQuery(params.get('q'))}â€`, query: `&or=${encodeURIComponent(`(title.ilike."*${plainQuery(params.get('q'))}*",summary.ilike."*${plainQuery(params.get('q'))}*",body.ilike."*${plainQuery(params.get('q'))}*")`)}` }));
   const pageSize = Number(list.dataset.limit) || 9;
   const empty = list.parentElement.querySelector('[data-news-empty]');
   let offset = 0;
@@ -691,7 +745,7 @@ function formCard(def, plans, prefix) {
     }
     if (!form.reportValidity()) return;
     button.disabled = true;
-    setStatus(form, 'busy', 'Sending…');
+    setStatus(form, 'busy', 'Sendingâ€¦');
     try {
       await rest('/rest/v1/rpc/submit_form', { method: 'POST', body: { p_slug: def.slug, p_answers: readAnswers(form, def.fields) } });
       const done = h('div', { class: 'form-card form-card--done', tabindex: '-1' },
@@ -759,7 +813,7 @@ function openViewer(photos, start, title) {
   const image = h('img', { class: 'viewer__img', alt: '' });
   const counter = h('p', { class: 'viewer__count', 'aria-live': 'polite' });
   const dialog = h('dialog', { class: 'viewer', 'aria-label': `Photos: ${title}` },
-    h('button', { class: 'viewer__close', type: 'button', 'aria-label': 'Close' }, '×'),
+    h('button', { class: 'viewer__close', type: 'button', 'aria-label': 'Close' }, 'Ã—'),
     h('button', { class: 'viewer__nav viewer__nav--prev', type: 'button', 'aria-label': 'Previous photo' }, icon('arrow')),
     image,
     h('button', { class: 'viewer__nav viewer__nav--next', type: 'button', 'aria-label': 'Next photo' }, icon('arrow')),
@@ -820,7 +874,7 @@ async function loadGallery(container) {
       h('a', { class: 'arrow-link arrow-link--back', href: 'gallery.html' }, icon('arrow'), 'All albums'),
       h('header', { class: 'album-head' },
         h('div', {},
-          h('p', { class: 'eyebrow' }, `${monthYearLong.format(new Date(album.album_date))} · ${photoCount(album.photos.length)}`),
+          h('p', { class: 'eyebrow' }, `${monthYearLong.format(new Date(album.album_date))} Â· ${photoCount(album.photos.length)}`),
           h('h2', { class: 'heading' }, album.title),
           album.description && h('p', { class: 'prose' }, album.description)),
         album.events && h('a', { class: 'happening__btn happening__btn--outline', href: eventHref(album.events.slug) }, 'About the event')),
@@ -865,7 +919,7 @@ function initForms() {
       if (!form.reportValidity()) return;
       const button = form.querySelector('[type="submit"]');
       button.disabled = true;
-      setStatus(form, 'busy', 'Sending…');
+      setStatus(form, 'busy', 'Sendingâ€¦');
       try {
         const message = await handler(form);
         form.reset();
@@ -885,7 +939,7 @@ async function loadDues(container) {
     rest('/rest/v1/membership_plans?select=id,name,description,amount_pence,period_months&is_active=eq.true&order=sort_order'),
     settings(),
   ]);
-  const money = (pence) => `£${(pence / 100).toFixed(pence % 100 ? 2 : 0)}`;
+  const money = (pence) => `Â£${(pence / 100).toFixed(pence % 100 ? 2 : 0)}`;
   const priced = plans.filter((plan) => plan.amount_pence > 0);
 
   const select = document.querySelector('select[name="plan_id"]');
@@ -933,6 +987,6 @@ document.querySelectorAll('[data-news-feed]').forEach((list) => quietly(loadNews
 document.querySelectorAll('[data-news-article]').forEach((container) => quietly(loadArticle(container)));
 document.querySelectorAll('[data-dues]').forEach((container) => quietly(loadDues(container)));
 // The events calendar (calendar.html).
-document.querySelectorAll('[data-calendar]').forEach((root) => quietly(import('./ncl-calendar.js?v=3').then(({ startCalendar }) => startCalendar(root))));
+document.querySelectorAll('[data-calendar]').forEach((root) => quietly(import('./ncl-calendar.js?v=12').then(({ startCalendar }) => startCalendar(root))));
 quietly(loadSettings());
 initForms();
