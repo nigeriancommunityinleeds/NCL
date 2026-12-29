@@ -256,6 +256,7 @@ html { scroll-padding-top: 5rem; }
 .v2 .menu-button__bars { display: block; }
 
 .v2 .menu { background: var(--surface); color: var(--ink); }
+.v2 .menu__donate { display: flex; justify-content: center; width: 100%; margin: 1.5rem 0 0.5rem; }
 .v2 .menu__list a { font: 600 1.125rem/1.25 var(--font-heading); padding-block: 0.95rem; border-color: var(--line); color: var(--ink); }
 .v2 .menu__list a:hover, .v2 .menu__contact a:hover { color: var(--accent-text); }
 .v2 .menu__contact { color: var(--body); font-size: 0.9375rem; }
@@ -1860,7 +1861,10 @@ html { scroll-padding-top: 5rem; }
   .v2 .features--textcards .feature { padding: 2rem 1.5rem; }
 }
 @media (max-width: 34rem) {
-  .v2 .site-header__end .button--outline { height: 40px; padding: 0 15px; font-size: 13px; }
+  /* Phones: logo, theme switch and menu only; Donate moves into the menu */
+  .v2 .site-header__end .button--outline { display: none; }
+  .v2 .brand { min-width: 0; }
+  .v2 .brand__name { min-width: 0; }
   .v2 .theme-toggle { width: 2.25rem; height: 2.25rem; }
   .v2 .brand__name { font-size: 0.9rem; }
   .v2 .brand__crest { width: 1.85rem; }
@@ -1886,6 +1890,8 @@ html { scroll-padding-top: 5rem; }
   .v2 .topbar__item { padding: 8px 10px; font-size: 12px; }
 }
 @media (max-width: 21rem) {
+  .v2 .brand__name { font-size: 0.8rem; }
+  .v2 .brand { gap: 0.45rem; }
   .v2 .team__grid--trustees { grid-template-columns: minmax(0, 1fr); }
 }
 @media (pointer: coarse) {
