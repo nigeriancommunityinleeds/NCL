@@ -625,23 +625,6 @@ html { scroll-padding-top: 5rem; }
 .v2 .voice__name { display: block; margin-top: 1.35rem; font: 600 1.05rem/1.2 var(--font-heading); color: var(--on-deep-accent); }
 .v2 .voice__role { display: block; margin-top: 0.4rem; font: 600 11.5px/1.4 var(--font-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--on-deep-muted); }
 .v2 .voice .button--green { border-color: var(--uk-red); }
-/* Chairman's photo is nearly square: give it its own shape on wide screens so nothing is cropped */
-@media (min-width: 62.0625rem) {
-  .v2 .voice__grid { grid-template-columns: minmax(0, 400fr) minmax(0, 440fr) minmax(0, 330fr); min-height: 0; }
-  .v2 .voice__portrait {
-    height: auto;
-    aspect-ratio: 861 / 808;
-    margin-top: 3rem;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 10%);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 10%);
-    mask-composite: intersect;
-  }
-}
-/* Tablets and phones: the photo keeps its own shape instead of a wide, short strip */
-@media (max-width: 62rem) {
-  .v2 .voice__portrait { width: min(100%, 28rem); height: auto; aspect-ratio: 861 / 808; justify-self: start; }
-}
 
 .v2 .press { background: var(--bg); border-bottom: 1px solid var(--line); }
 .v2 .press__label { font: 600 12px/1.4 var(--font-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
